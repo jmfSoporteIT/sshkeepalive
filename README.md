@@ -15,7 +15,7 @@ SSH KeepAlive es una aplicación con ventana para abrir y **mantener vivas** var
 
 - Lista de conexiones con estado en tiempo real: **Activo**, **Conectando**, **Reconectando** o **Inactivo**.
 - **Keepalive** automático (`ServerAliveInterval`) para que la conexión no se corte por inactividad.
-- **Túneles** (`-L`) y modo **sólo túnel** (`-N`).
+- **Túneles** (`-L`) y modo **sólo túnel** (`-N`), que abre su ventana minimizada cuando no hay nada que escribir.
 - **Reconexión automática** por conexión, que se detiene sola si falla varias veces seguidas.
 - Botón **Terminal** para abrir una consola a cada servidor.
 - **Varias a la vez:** tildá conexiones y conectalas o desconectalas juntas.
@@ -37,7 +37,7 @@ SSH KeepAlive es una aplicación con ventana para abrir y **mantener vivas** var
 **Linux:**
 
 ```bash
-sudo apt install python3 python3-tk openssh-client libsecret-tools openssl
+sudo apt install python3 python3-tk openssh-client libsecret-tools openssl xdotool
 chmod +x sshkeepalive.py
 ./sshkeepalive.py
 ./sshkeepalive.py --instalar-acceso   # opcional: lo agrega al menú de aplicaciones
@@ -59,7 +59,7 @@ SSH KeepAlive is a GUI application to open and **keep alive** several SSH connec
 
 - Connection list with real-time status: **Active**, **Connecting**, **Reconnecting** or **Inactive**.
 - Automatic **keepalive** (`ServerAliveInterval`) so connections don't drop when idle.
-- **Tunnels** (`-L`) and **tunnel-only** mode (`-N`).
+- **Tunnels** (`-L`) and **tunnel-only** mode (`-N`), whose window opens minimized when there's nothing to type.
 - Per-connection **auto-reconnect**, which stops by itself after several failures in a row.
 - **Terminal** button to open a console to each server.
 - **Several at once:** check connections and connect or disconnect them together.
@@ -81,7 +81,7 @@ SSH KeepAlive is a GUI application to open and **keep alive** several SSH connec
 **Linux:**
 
 ```bash
-sudo apt install python3 python3-tk openssh-client libsecret-tools openssl
+sudo apt install python3 python3-tk openssh-client libsecret-tools openssl xdotool
 chmod +x sshkeepalive.py
 ./sshkeepalive.py
 ./sshkeepalive.py --instalar-acceso   # optional: adds it to the applications menu

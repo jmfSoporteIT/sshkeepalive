@@ -16,7 +16,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
-SSH KeepAlive para Linux  v1.4.0  (2026-12-08)
+SSH KeepAlive para Linux  v1.5.0  (2026-12-08)
 Desarrollado por Juan Manuel Filiberto - https://www.jmf.com.ar - 2026-12-08
 GitHub: https://github.com/jmf1203
 Documentación e historial de versiones: SSHKeepAlive-Linux.md
@@ -47,7 +47,7 @@ import time
 import uuid
 import webbrowser
 
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.5.0"
 URL_SITIO = "https://www.jmf.com.ar"
 URL_GITHUB = "https://github.com/jmf1203"
 URL_LICENCIA = "https://www.gnu.org/licenses/gpl-3.0.html"
@@ -864,14 +864,30 @@ def main_gui():
             return detectar_terminal()
         return None
 
-    def abrir_en_terminal(argv):
+    def minimizar_ventana(titulo):
+        """Minimiza la ventana de la terminal por su título (X11, con xdotool)."""
+        if os.environ.get("WAYLAND_DISPLAY") or not shutil.which("xdotool"):
+            return
+        subprocess.Popen(["xdotool", "search", "--name", "^" + re.escape(titulo) + "$", "windowminimize", "%@"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def abrir_en_terminal(argv, minimizada=False, titulo=""):
         term = detectar_terminal()
         if not term:
             messagebox.showerror("SSH KeepAlive", t("err_no_terminal"))
             return False
         nombre, pre, junto = term
-        cmd = [nombre] + pre + ([shlex.join(argv)] if junto else argv)
+        extra = []
+        if minimizada and nombre == "xterm":
+            extra = ["-iconic"]
+        elif minimizada and nombre == "xfce4-terminal":
+            extra = ["--minimize"]
+        cmd = [nombre] + extra + pre + ([shlex.join(argv)] if junto else argv)
         subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        if minimizada and not extra:
+            # Las demás terminales no tienen opción para abrir minimizadas: se minimiza cuando aparece la ventana
+            for espera in (1500, 3500):
+                root.after(espera, lambda: minimizar_ventana(titulo))
         return True
 
     # ---------------- Diálogos
@@ -1129,7 +1145,9 @@ def main_gui():
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump({"args": a, "titulo": titulo, "estado": estado_path,
                        "pass": cred["pass"] if usar_askpass else ""}, f)
-        if not abrir_en_terminal([sys.executable, SCRIPT, "--run", spec_path]):
+        # Sólo túnel con contraseña guardada o clave: no hay nada que escribir, se abre minimizada
+        minimizada = con_tuneles and c["SoloTunel"] and (usar_askpass or bool(c["ClaveSSH"]))
+        if not abrir_en_terminal([sys.executable, SCRIPT, "--run", spec_path], minimizada, titulo):
             os.remove(spec_path)
             return None
         return estado_path

@@ -1,6 +1,6 @@
 # SSH KeepAlive
 
-**Versión actual:** 1.6.0 (2026-12-08)
+**Versión actual:** 1.7.0 (2026-12-08)
 
 Desarrollado por **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · 2026-12-08 · GitHub: [jmf1203](https://github.com/jmf1203)
 
@@ -115,6 +115,7 @@ La barra inferior muestra los avisos (conectando, **conectada**, conexiones caí
 
 - **Conectar:** si falta el usuario o la contraseña, los pide en un cuadro. La contraseña puede dejarse vacía: entonces la pide `ssh` en su ventana, o se usa la clave SSH (ver **Clave SSH**, abajo). Abre una ventana titulada `SSH - <nombre>`.
 - **Desconectar:** cierra esa ventana y sus procesos.
+- **Ventana minimizada:** una conexión con **Sólo túnel** que tiene contraseña guardada o clave SSH se abre **minimizada**, porque no hay nada que escribir. Sin contraseña ni clave se abre normal, para poder escribir la contraseña. Si una conexión minimizada queda en *Conectando*, restaurala desde la barra de tareas: puede estar pidiendo la frase de paso de la clave.
 - **Terminal:** abre otra ventana `Terminal - <nombre>`, sin túneles e independiente de la conexión mantenida.
 
 Opciones que el programa agrega a `ssh`:
@@ -250,6 +251,9 @@ El mismo formato se usa para exportar e importar.
 ---
 
 ## Historial de versiones
+
+### 1.7.0 — 2026-12-08
+- Las conexiones **Sólo túnel** con contraseña guardada o clave SSH abren su ventana **minimizada**.
 
 ### 1.6.0 — 2026-12-08
 - Campo **Clave SSH** por conexión, con botón **Examinar…**: se pasa a `ssh` con `-i` y, con clave, no se pide contraseña. Se guarda sólo la ruta.

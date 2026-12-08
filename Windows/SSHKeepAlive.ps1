@@ -1,6 +1,6 @@
 ﻿#Requires -Version 5.1
 <#
-  SSH KeepAlive  v1.6.0  (2026-12-08)
+  SSH KeepAlive  v1.7.0  (2026-12-08)
   Desarrollado por Juan Manuel Filiberto - https://www.jmf.com.ar - 2026-12-08
   GitHub: https://github.com/jmf1203
   Documentación e historial de versiones: SSHKeepAlive.md
@@ -39,7 +39,7 @@ Add-Type -AssemblyName System.Security
 Remove-TypeData System.Array -ErrorAction SilentlyContinue
 
 # ---------------------------------------------------------------- Configuración
-$AppVersion          = '1.6.0'
+$AppVersion          = '1.7.0'
 $UrlSitio            = 'https://www.jmf.com.ar'
 $UrlGitHub           = 'https://github.com/jmf1203'
 $UrlLicencia         = 'https://www.gnu.org/licenses/gpl-3.0.html'
@@ -717,7 +717,10 @@ function Lanzar-Ssh($c, $cred, [bool]$conTuneles, [string]$titulo) {
             $env:DISPLAY = 'localhost:0'
             $env:SSHKA_PASS = $cred.Pass
         }
-        $p = Start-Process -FilePath "$env:SystemRoot\System32\cmd.exe" -ArgumentList $cmd -PassThru
+        # Sólo túnel con contraseña guardada o clave: no hay nada que escribir, se abre minimizada
+        $estilo = 'Normal'
+        if ($conTuneles -and $c.SoloTunel -and ($usarAskPass -or $c.ClaveSSH)) { $estilo = 'Minimized' }
+        $p = Start-Process -FilePath "$env:SystemRoot\System32\cmd.exe" -ArgumentList $cmd -WindowStyle $estilo -PassThru
         $null = $p.Handle   # necesario para poder leer el código de salida después
         return $p
     } finally {

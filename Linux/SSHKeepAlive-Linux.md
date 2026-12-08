@@ -1,12 +1,12 @@
 # SSH KeepAlive para Linux
 
-**Versión actual:** 1.4.0 (2026-12-08)
+**Versión actual:** 1.5.0 (2026-12-08)
 
 Desarrollado por **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · 2026-12-08 · GitHub: [jmf1203](https://github.com/jmf1203)
 
 Versión para Linux de [SSH KeepAlive](../Windows/SSHKeepAlive.md). Abre y **mantiene vivas** varias conexiones SSH (con túneles o sin ellos), muestra su estado y las reconecta si se caen. Pensada para usuarios y sysadmins que prefieren una ventana antes que recordar comandos.
 
-Tiene las mismas funciones que la versión de Windows 1.6.0. Las diferencias están en la sección [Diferencias con la versión de Windows](#diferencias-con-la-versión-de-windows).
+Tiene las mismas funciones que la versión de Windows 1.7.0. Las diferencias están en la sección [Diferencias con la versión de Windows](#diferencias-con-la-versión-de-windows).
 
 ---
 
@@ -41,7 +41,7 @@ Instalación de dependencias:
 
 ```bash
 # Debian, Ubuntu, Kali, Mint
-sudo apt install python3 python3-tk openssh-client libsecret-tools openssl
+sudo apt install python3 python3-tk openssh-client libsecret-tools openssl xdotool
 
 # Fedora
 sudo dnf install python3 python3-tkinter openssh-clients libsecret openssl
@@ -147,6 +147,7 @@ Con más de una conexión aparece la columna **✓** a la izquierda:
 
 - **Conectar:** si falta el usuario o la contraseña, los pide en un cuadro. La contraseña puede dejarse vacía: entonces la pide `ssh` en su ventana, o se usa la clave SSH (ver **Clave SSH**, abajo). Abre una terminal titulada `SSH - <nombre>`.
 - **Desconectar:** cierra la conexión (la terminal queda abierta o se cierra según cómo la configure tu emulador).
+- **Ventana minimizada:** una conexión con **Sólo túnel** que tiene contraseña guardada o clave SSH se abre **minimizada**, porque no hay nada que escribir. Sin contraseña ni clave se abre normal, para poder escribir la contraseña. En `xterm` y `xfce4-terminal` se usa la opción propia de la terminal; en las demás se minimiza con `xdotool` apenas aparece la ventana (sólo en X11; en Wayland queda normal). Si una conexión minimizada queda en *Conectando*, restaurala: puede estar pidiendo la frase de paso de la clave.
 - **Terminal:** abre otra ventana `Terminal - <nombre>`, sin túneles e independiente de la conexión mantenida.
 
 Opciones que el programa agrega a `ssh`:
@@ -306,6 +307,9 @@ Un JSON exportado en Windows se puede importar en Linux (y al revés). Las contr
 ---
 
 ## Historial de versiones
+
+### 1.5.0 — 2026-12-08
+- Las conexiones **Sólo túnel** con contraseña guardada o clave SSH abren su ventana **minimizada** (igual que Windows 1.7.0). Requiere `xdotool` en las terminales sin opción propia; `xdotool` se agrega a las dependencias recomendadas.
 
 ### 1.4.0 — 2026-12-08
 - Campo **Clave SSH** por conexión, con botón **Examinar…** (igual que Windows 1.6.0).
