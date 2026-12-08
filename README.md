@@ -106,7 +106,7 @@ Si te resulta útil, podés invitarme un café. / If you find it useful, you can
 
 ## Licencia / License
 
-Copyright © 2026 **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · [GitHub](https://github.com/jmf1203)
+Copyright © 2026 **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · [GitHub](https://github.com/jmfSoporteIT/sshkeepalive)
 
 Distribuido bajo la **GNU General Public License v3.0**. Ver [`LICENSE`](LICENSE).
 Distributed under the **GNU General Public License v3.0**. See [`LICENSE`](LICENSE).

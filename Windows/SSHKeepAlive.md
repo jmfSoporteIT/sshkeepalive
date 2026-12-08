@@ -1,8 +1,8 @@
 # SSH KeepAlive
 
-**Versión actual:** 1.7.1 (2026-12-08)
+**Versión actual:** 1.7.2 (2026-12-08)
 
-Desarrollado por **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · 2026-12-08 · GitHub: [jmf1203](https://github.com/jmf1203)
+Desarrollado por **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · 2026-12-08 · GitHub: [jmfSoporteIT/sshkeepalive](https://github.com/jmfSoporteIT/sshkeepalive)
 
 Aplicación para Windows, hecha en PowerShell, que abre y **mantiene vivas** varias conexiones SSH (con túneles o sin ellos), muestra su estado y las reconecta si se caen. Pensada para trabajar con el VPS y los túneles del curso de n8n sin tener que reabrir las conexiones cada vez que se cortan por inactividad.
 
@@ -252,6 +252,9 @@ El mismo formato se usa para exportar e importar.
 
 ## Historial de versiones
 
+### 1.7.2 — 2026-12-08
+- Dirección de GitHub corregida: https://github.com/jmfSoporteIT/sshkeepalive (cabecera, **Acerca de** y documentación).
+
 ### 1.7.1 — 2026-12-08
 - Corregidos textos cortados en **Acerca de** (aviso de licencia) y en la ayuda del campo **Clave SSH**.
 
@@ -297,4 +300,4 @@ El mismo formato se usa para exportar e importar.
 
 ---
 
-Desarrollado por **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · 2026-12-08 · GitHub: [jmf1203](https://github.com/jmf1203)
+Desarrollado por **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · 2026-12-08 · GitHub: [jmfSoporteIT/sshkeepalive](https://github.com/jmfSoporteIT/sshkeepalive)

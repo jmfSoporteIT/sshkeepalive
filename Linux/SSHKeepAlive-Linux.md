@@ -1,12 +1,12 @@
 # SSH KeepAlive para Linux
 
-**Versión actual:** 1.5.0 (2026-12-08)
+**Versión actual:** 1.5.1 (2026-12-08)
 
-Desarrollado por **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · 2026-12-08 · GitHub: [jmf1203](https://github.com/jmf1203)
+Desarrollado por **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · 2026-12-08 · GitHub: [jmfSoporteIT/sshkeepalive](https://github.com/jmfSoporteIT/sshkeepalive)
 
 Versión para Linux de [SSH KeepAlive](../Windows/SSHKeepAlive.md). Abre y **mantiene vivas** varias conexiones SSH (con túneles o sin ellos), muestra su estado y las reconecta si se caen. Pensada para usuarios y sysadmins que prefieren una ventana antes que recordar comandos.
 
-Tiene las mismas funciones que la versión de Windows 1.7.0. Las diferencias están en la sección [Diferencias con la versión de Windows](#diferencias-con-la-versión-de-windows).
+Tiene las mismas funciones que la versión de Windows 1.7.2. Las diferencias están en la sección [Diferencias con la versión de Windows](#diferencias-con-la-versión-de-windows).
 
 ---
 
@@ -308,6 +308,9 @@ Un JSON exportado en Windows se puede importar en Linux (y al revés). Las contr
 
 ## Historial de versiones
 
+### 1.5.1 — 2026-12-08
+- Dirección de GitHub corregida: https://github.com/jmfSoporteIT/sshkeepalive (cabecera, **Acerca de** y documentación).
+
 ### 1.5.0 — 2026-12-08
 - Las conexiones **Sólo túnel** con contraseña guardada o clave SSH abren su ventana **minimizada** (igual que Windows 1.7.0). Requiere `xdotool` en las terminales sin opción propia; `xdotool` se agrega a las dependencias recomendadas.
 
@@ -339,4 +342,4 @@ Un JSON exportado en Windows se puede importar en Linux (y al revés). Las contr
 
 ---
 
-Desarrollado por **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · 2026-12-08 · GitHub: [jmf1203](https://github.com/jmf1203)
+Desarrollado por **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · 2026-12-08 · GitHub: [jmfSoporteIT/sshkeepalive](https://github.com/jmfSoporteIT/sshkeepalive)

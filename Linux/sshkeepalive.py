@@ -16,9 +16,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
-SSH KeepAlive para Linux  v1.5.0  (2026-12-08)
+SSH KeepAlive para Linux  v1.5.1  (2026-12-08)
 Desarrollado por Juan Manuel Filiberto - https://www.jmf.com.ar - 2026-12-08
-GitHub: https://github.com/jmf1203
+GitHub: https://github.com/jmfSoporteIT/sshkeepalive
 Documentación e historial de versiones: SSHKeepAlive-Linux.md
 
 Mantiene abiertas tus conexiones SSH (con túneles o sin ellos).
@@ -47,9 +47,9 @@ import time
 import uuid
 import webbrowser
 
-APP_VERSION = "1.5.0"
+APP_VERSION = "1.5.1"
 URL_SITIO = "https://www.jmf.com.ar"
-URL_GITHUB = "https://github.com/jmf1203"
+URL_GITHUB = "https://github.com/jmfSoporteIT/sshkeepalive"
 URL_LICENCIA = "https://www.gnu.org/licenses/gpl-3.0.html"
 APP_ID = "sshkeepalive"
 

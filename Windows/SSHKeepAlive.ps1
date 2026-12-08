@@ -1,8 +1,8 @@
 ﻿#Requires -Version 5.1
 <#
-  SSH KeepAlive  v1.7.1  (2026-12-08)
+  SSH KeepAlive  v1.7.2  (2026-12-08)
   Desarrollado por Juan Manuel Filiberto - https://www.jmf.com.ar - 2026-12-08
-  GitHub: https://github.com/jmf1203
+  GitHub: https://github.com/jmfSoporteIT/sshkeepalive
   Documentación e historial de versiones: SSHKeepAlive.md
 
   SSH KeepAlive - Mantiene vivas tus conexiones y túneles SSH.
@@ -39,9 +39,9 @@ Add-Type -AssemblyName System.Security
 Remove-TypeData System.Array -ErrorAction SilentlyContinue
 
 # ---------------------------------------------------------------- Configuración
-$AppVersion          = '1.7.1'
+$AppVersion          = '1.7.2'
 $UrlSitio            = 'https://www.jmf.com.ar'
-$UrlGitHub           = 'https://github.com/jmf1203'
+$UrlGitHub           = 'https://github.com/jmfSoporteIT/sshkeepalive'
 $UrlLicencia         = 'https://www.gnu.org/licenses/gpl-3.0.html'
 $KeepAliveSegundos   = 30      # cada cuánto manda una señal al servidor
 $KeepAliveIntentos   = 3       # señales sin respuesta antes de dar la conexión por caída
