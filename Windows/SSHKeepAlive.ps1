@@ -1,6 +1,6 @@
 ﻿#Requires -Version 5.1
 <#
-  SSH KeepAlive  v1.7.0  (2026-12-08)
+  SSH KeepAlive  v1.7.1  (2026-12-08)
   Desarrollado por Juan Manuel Filiberto - https://www.jmf.com.ar - 2026-12-08
   GitHub: https://github.com/jmf1203
   Documentación e historial de versiones: SSHKeepAlive.md
@@ -39,7 +39,7 @@ Add-Type -AssemblyName System.Security
 Remove-TypeData System.Array -ErrorAction SilentlyContinue
 
 # ---------------------------------------------------------------- Configuración
-$AppVersion          = '1.7.0'
+$AppVersion          = '1.7.1'
 $UrlSitio            = 'https://www.jmf.com.ar'
 $UrlGitHub           = 'https://github.com/jmf1203'
 $UrlLicencia         = 'https://www.gnu.org/licenses/gpl-3.0.html'
@@ -543,7 +543,7 @@ function Editar-Conexion($original) {
     $f = New-Object System.Windows.Forms.Form
     $f.Text = if ($original) { T 'editar_titulo' } else { T 'nueva_titulo' }
     $f.FormBorderStyle = 'FixedDialog'; $f.MaximizeBox = $false; $f.MinimizeBox = $false
-    $f.StartPosition = 'CenterParent'; $f.ClientSize = New-Object System.Drawing.Size(440, 540)
+    $f.StartPosition = 'CenterParent'; $f.ClientSize = New-Object System.Drawing.Size(440, 560)
     $f.Font = New-Object System.Drawing.Font('Segoe UI', 9)
 
     function Etiqueta($texto, $y) {
@@ -573,7 +573,7 @@ function Editar-Conexion($original) {
     $btnClave = New-Object System.Windows.Forms.Button; $btnClave.Text = T 'examinar'
     $btnClave.Location = '340,261'; $btnClave.Width = 80; $f.Controls.Add($btnClave)
     $lblClave = New-Object System.Windows.Forms.Label; $lblClave.Text = T 'clave_ayuda'
-    $lblClave.ForeColor = [System.Drawing.Color]::Gray; $lblClave.Location = '130,287'; $lblClave.Size = '290,30'; $f.Controls.Add($lblClave)
+    $lblClave.ForeColor = [System.Drawing.Color]::Gray; $lblClave.Location = '130,287'; $lblClave.Size = '290,48'; $f.Controls.Add($lblClave)
     $btnClave.Add_Click({
         $d = New-Object System.Windows.Forms.OpenFileDialog
         $d.Title = T 'clave_dlg_tit'; $d.Filter = T 'todos_archivos'
@@ -582,19 +582,19 @@ function Editar-Conexion($original) {
         if ($d.ShowDialog() -eq 'OK') { $txtClave.Text = $d.FileName }
     })
 
-    Etiqueta (T 'tuneles') 330
+    Etiqueta (T 'tuneles') 350
     $txtTuneles = New-Object System.Windows.Forms.TextBox; $txtTuneles.Multiline = $true; $txtTuneles.ScrollBars = 'Vertical'
-    $txtTuneles.Location = '130,327'; $txtTuneles.Size = '290,70'; $txtTuneles.Text = ($c.Tuneles -join "`r`n"); $f.Controls.Add($txtTuneles)
+    $txtTuneles.Location = '130,347'; $txtTuneles.Size = '290,70'; $txtTuneles.Text = ($c.Tuneles -join "`r`n"); $f.Controls.Add($txtTuneles)
     $lblT = New-Object System.Windows.Forms.Label; $lblT.Text = T 'tuneles_ayuda'
-    $lblT.ForeColor = [System.Drawing.Color]::Gray; $lblT.Location = '130,400'; $lblT.Size = '290,30'; $f.Controls.Add($lblT)
+    $lblT.ForeColor = [System.Drawing.Color]::Gray; $lblT.Location = '130,420'; $lblT.Size = '290,32'; $f.Controls.Add($lblT)
 
     $chkSolo = New-Object System.Windows.Forms.CheckBox; $chkSolo.Text = T 'solo_tunel'
-    $chkSolo.Location = '15,435'; $chkSolo.AutoSize = $true; $chkSolo.Checked = $c.SoloTunel; $f.Controls.Add($chkSolo)
+    $chkSolo.Location = '15,455'; $chkSolo.AutoSize = $true; $chkSolo.Checked = $c.SoloTunel; $f.Controls.Add($chkSolo)
     $chkReco = New-Object System.Windows.Forms.CheckBox; $chkReco.Text = T 'reconexion'
-    $chkReco.Location = '15,460'; $chkReco.AutoSize = $true; $chkReco.Checked = $c.Reconectar; $f.Controls.Add($chkReco)
+    $chkReco.Location = '15,480'; $chkReco.AutoSize = $true; $chkReco.Checked = $c.Reconectar; $f.Controls.Add($chkReco)
 
-    $ok = New-Object System.Windows.Forms.Button; $ok.Text = T 'guardar'; $ok.Location = '255,500'; $ok.Width = 80; $ok.DialogResult = 'OK'
-    $ca = New-Object System.Windows.Forms.Button; $ca.Text = T 'cancelar'; $ca.Location = '340,500'; $ca.Width = 80; $ca.DialogResult = 'Cancel'
+    $ok = New-Object System.Windows.Forms.Button; $ok.Text = T 'guardar'; $ok.Location = '255,520'; $ok.Width = 80; $ok.DialogResult = 'OK'
+    $ca = New-Object System.Windows.Forms.Button; $ca.Text = T 'cancelar'; $ca.Location = '340,520'; $ca.Width = 80; $ca.DialogResult = 'Cancel'
     $f.Controls.AddRange(@($ok, $ca)); $f.AcceptButton = $null; $f.CancelButton = $ca
 
     $actualizar = {
@@ -1194,7 +1194,7 @@ function Mostrar-AcercaDe {
     $f = New-Object System.Windows.Forms.Form
     $f.Text = T 'acerca_tit'
     $f.FormBorderStyle = 'FixedDialog'; $f.MaximizeBox = $false; $f.MinimizeBox = $false
-    $f.StartPosition = 'CenterParent'; $f.ClientSize = New-Object System.Drawing.Size(440, 330)
+    $f.StartPosition = 'CenterParent'; $f.ClientSize = New-Object System.Drawing.Size(460, 370)
     $f.Font = New-Object System.Drawing.Font('Segoe UI', 9)
 
     $titulo = New-Object System.Windows.Forms.Label; $titulo.Text = 'SSH KeepAlive'
@@ -1219,12 +1219,12 @@ function Mostrar-AcercaDe {
     Enlace (T 'acerca_github') $UrlGitHub 147
 
     $lic = New-Object System.Windows.Forms.Label; $lic.Text = (T 'acerca_licencia') + "`n`n" + (T 'acerca_garantia')
-    $lic.Location = '22,180'; $lic.Size = '400,85'; $f.Controls.Add($lic)
+    $lic.Location = '22,180'; $lic.Size = '420,120'; $f.Controls.Add($lic)
 
     $vl = New-Object System.Windows.Forms.LinkLabel; $vl.Text = T 'acerca_ver_licencia'
-    $vl.Location = '22,272'; $vl.AutoSize = $true; $vl.Add_LinkClicked({ Start-Process $UrlLicencia }); $f.Controls.Add($vl)
+    $vl.Location = '22,305'; $vl.AutoSize = $true; $vl.Add_LinkClicked({ Start-Process $UrlLicencia }); $f.Controls.Add($vl)
 
-    $ok = New-Object System.Windows.Forms.Button; $ok.Text = T 'cerrar'; $ok.Location = '340,290'; $ok.Width = 80; $ok.DialogResult = 'OK'
+    $ok = New-Object System.Windows.Forms.Button; $ok.Text = T 'cerrar'; $ok.Location = '360,330'; $ok.Width = 80; $ok.DialogResult = 'OK'
     $f.Controls.Add($ok); $f.AcceptButton = $ok; $f.CancelButton = $ok
     [void]$f.ShowDialog()
 }
