@@ -1,12 +1,12 @@
 # SSH KeepAlive para Linux
 
-**Versión actual:** 1.3.0 (2026-12-08)
+**Versión actual:** 1.4.0 (2026-12-08)
 
 Desarrollado por **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · 2026-12-08 · GitHub: [jmf1203](https://github.com/jmf1203)
 
 Versión para Linux de [SSH KeepAlive](../Windows/SSHKeepAlive.md). Abre y **mantiene vivas** varias conexiones SSH (con túneles o sin ellos), muestra su estado y las reconecta si se caen. Pensada para usuarios y sysadmins que prefieren una ventana antes que recordar comandos.
 
-Tiene las mismas funciones que la versión de Windows 1.5.0. Las diferencias están en la sección [Diferencias con la versión de Windows](#diferencias-con-la-versión-de-windows).
+Tiene las mismas funciones que la versión de Windows 1.6.0. Las diferencias están en la sección [Diferencias con la versión de Windows](#diferencias-con-la-versión-de-windows).
 
 ---
 
@@ -131,6 +131,7 @@ Con más de una conexión aparece la columna **✓** a la izquierda:
 | Puerto | 22 por defecto, de 1 a 65535 |
 | Guardar usuario / Usuario | Si no se guarda, se pide al conectar y se recuerda sólo mientras la app está abierta |
 | Guardar contraseña / Contraseña | Se guarda cifrada. Al editar, dejar vacío conserva la guardada |
+| Clave SSH | Opcional. Archivo de la clave privada; se pasa a `ssh` con `-i`. Con clave no se pide contraseña |
 | Túneles | Uno por línea, formato `puertoLocal:host:puertoRemoto`, ej. `8181:127.0.0.1:81` |
 | Sólo túnel | Abre la conexión sin shell (`ssh -N`) |
 | Reconexión automática | Reabre la conexión si se cae |
@@ -144,7 +145,7 @@ Con más de una conexión aparece la columna **✓** a la izquierda:
 
 ## Conectar, desconectar y terminal
 
-- **Conectar:** si falta el usuario o la contraseña, los pide en un cuadro. La contraseña puede dejarse vacía: entonces la pide `ssh` en su ventana, o se usa la clave SSH (`ssh-agent`). Abre una terminal titulada `SSH - <nombre>`.
+- **Conectar:** si falta el usuario o la contraseña, los pide en un cuadro. La contraseña puede dejarse vacía: entonces la pide `ssh` en su ventana, o se usa la clave SSH (ver **Clave SSH**, abajo). Abre una terminal titulada `SSH - <nombre>`.
 - **Desconectar:** cierra la conexión (la terminal queda abierta o se cierra según cómo la configure tu emulador).
 - **Terminal:** abre otra ventana `Terminal - <nombre>`, sin túneles e independiente de la conexión mantenida.
 
@@ -153,6 +154,7 @@ Opciones que el programa agrega a `ssh`:
 | Opción | Cuándo | Para qué |
 |---|---|---|
 | `ServerAliveInterval=30`, `ServerAliveCountMax=3` | Siempre | Mantiene viva la conexión y detecta cortes en unos 90 s |
+| `-i <clave>` | Si la conexión tiene clave SSH | Usa ese archivo de clave privada |
 | `ExitOnForwardFailure=yes` | Con túneles | Si un puerto local está ocupado, la conexión falla en lugar de quedar a medias |
 | `NumberOfPasswordPrompts=1` | Con contraseña guardada | Evita reintentar 3 veces una contraseña incorrecta |
 | `StrictHostKeyChecking=accept-new` | Con contraseña guardada | Acepta la huella de un servidor nuevo; bloquea si cambió la de uno conocido |
@@ -164,6 +166,14 @@ Se detecta sola, en este orden: `x-terminal-emulator`, `gnome-terminal`, `konsol
 Para elegir una en particular: **Opciones → Elegir terminal...** La elección se guarda en `ajustes.json`.
 
 El estado no depende de la terminal: dentro de ella corre un pequeño proceso del propio programa que lanza `ssh`, informa su PID y, al terminar, su código de salida.
+
+### Clave SSH (recomendado)
+
+Con una **clave SSH** no hace falta contraseña: el servidor verifica una clave privada que queda sólo en tu PC.
+
+- **Cargarla en el programa:** en el campo **Clave SSH** de la conexión, elegí el archivo de la clave privada con **Examinar…** (por ejemplo `~/.ssh/id_ed25519`). Se guarda sólo la **ruta**, nunca la clave. Con clave, al conectar no se pide contraseña.
+- **Sin cargarla:** `ssh` también usa solo las claves de `~/.ssh/` con nombre estándar (`id_ed25519`, `id_rsa`) y las de **ssh-agent**, que la mayoría de los escritorios inicia solos.
+- **Frase de paso:** si la clave tiene, `ssh` la pide en la terminal. Para no escribirla cada vez: `ssh-add ~/.ssh/id_ed25519`.
 
 ## Reconexión automática
 
@@ -240,7 +250,7 @@ Este programa es software libre: podés redistribuirlo y/o modificarlo bajo los 
 - Para conectar, la contraseña viaja **cifrada** en un archivo temporal con permisos `600`, que se borra apenas arranca la conexión; `askpass.sh` la descifra y se la entrega a `ssh`.
 - El ayudante sólo responde a pedidos de **contraseña**. Ante cualquier otra pregunta (huella del servidor, código de 2 pasos) no responde y la conexión se cancela.
 - `conexiones.json` y la carpeta de configuración se crean con permisos sólo para tu usuario.
-- La opción más segura sigue siendo usar **clave SSH** con `ssh-agent`, sin guardar contraseña.
+- La opción más segura sigue siendo usar **clave SSH**, sin guardar contraseña: cargala en el campo **Clave SSH** o en `ssh-agent` (ver **Clave SSH**).
 
 ## Formato de `conexiones.json`
 
@@ -259,7 +269,8 @@ Es el mismo formato que la versión de Windows:
     "GuardarPassword": false,
     "Tuneles": ["8181:127.0.0.1:81", "8025:127.0.0.1:8025", "8080:127.0.0.1:8080"],
     "SoloTunel": true,
-    "Reconectar": true
+    "Reconectar": true,
+    "ClaveSSH": ""
   }
 ]
 ```
@@ -295,6 +306,10 @@ Un JSON exportado en Windows se puede importar en Linux (y al revés). Las contr
 ---
 
 ## Historial de versiones
+
+### 1.4.0 — 2026-12-08
+- Campo **Clave SSH** por conexión, con botón **Examinar…** (igual que Windows 1.6.0).
+- Documentación: sección **Clave SSH**.
 
 ### 1.3.0 — 2026-12-08
 - Menú **Ayuda → Acerca de** con versión, autor, enlaces y aviso de licencia (igual que Windows 1.5.0).

@@ -1,6 +1,6 @@
 ﻿#Requires -Version 5.1
 <#
-  SSH KeepAlive  v1.5.0  (2026-12-08)
+  SSH KeepAlive  v1.6.0  (2026-12-08)
   Desarrollado por Juan Manuel Filiberto - https://www.jmf.com.ar - 2026-12-08
   GitHub: https://github.com/jmf1203
   Documentación e historial de versiones: SSHKeepAlive.md
@@ -39,7 +39,7 @@ Add-Type -AssemblyName System.Security
 Remove-TypeData System.Array -ErrorAction SilentlyContinue
 
 # ---------------------------------------------------------------- Configuración
-$AppVersion          = '1.5.0'
+$AppVersion          = '1.6.0'
 $UrlSitio            = 'https://www.jmf.com.ar'
 $UrlGitHub           = 'https://github.com/jmf1203'
 $UrlLicencia         = 'https://www.gnu.org/licenses/gpl-3.0.html'
@@ -179,6 +179,13 @@ es = @{
     acerca_sitio = 'Sitio web:'
     acerca_github = 'GitHub:'
     cerrar = 'Cerrar'
+    clave_ssh = 'Clave SSH'
+    examinar = 'Examinar...'
+    clave_ayuda = 'Opcional. Archivo de la clave privada (ej. C:\Users\vos\.ssh\id_ed25519). Con clave no se pide contraseña.'
+    clave_dlg_tit = 'Elegir la clave privada SSH'
+    todos_archivos = 'Todos los archivos (*.*)|*.*'
+    err_clave = 'No existe el archivo de clave: {0}'
+    op_clave = 'Clave'
 }
 en = @{
     err_no_ssh = "ssh.exe was not found.`n`nInstall 'OpenSSH Client' from Settings > Apps > Optional features."
@@ -300,6 +307,13 @@ en = @{
     acerca_sitio = 'Website:'
     acerca_github = 'GitHub:'
     cerrar = 'Close'
+    clave_ssh = 'SSH key'
+    examinar = 'Browse...'
+    clave_ayuda = 'Optional. Private key file (e.g. C:\Users\you\.ssh\id_ed25519). With a key, no password is asked.'
+    clave_dlg_tit = 'Choose the SSH private key'
+    todos_archivos = 'All files (*.*)|*.*'
+    err_clave = 'Key file not found: {0}'
+    op_clave = 'Key'
 }
 }
 
@@ -421,7 +435,7 @@ function Nueva-Conexion {
         Id = [guid]::NewGuid().ToString(); Nombre = ''; Host = ''; Puerto = 22
         Usuario = ''; GuardarUsuario = $false
         PasswordCifrada = ''; GuardarPassword = $false
-        Tuneles = @(); SoloTunel = $false; Reconectar = $true
+        Tuneles = @(); SoloTunel = $false; Reconectar = $true; ClaveSSH = ''
     }
 }
 
@@ -434,6 +448,7 @@ function Normalizar-Conexion($c) {
     $n.GuardarUsuario  = [bool]$c.GuardarUsuario
     $n.GuardarPassword = [bool]$c.GuardarPassword
     $n.SoloTunel       = [bool]$c.SoloTunel
+    $n.ClaveSSH        = [string]$c.ClaveSSH
     if ($null -ne $c.Reconectar) { $n.Reconectar = [bool]$c.Reconectar }
     if ($n.GuardarUsuario)  { $n.Usuario = [string]$c.Usuario }
     if ($n.GuardarPassword) { $n.PasswordCifrada = [string]$c.PasswordCifrada }
@@ -460,7 +475,7 @@ function Convertir-ParaGuardar($c, [bool]$conPassword) {
         Id = $c.Id; Nombre = $c.Nombre; Host = $c.Host; Puerto = $c.Puerto
         GuardarUsuario = $c.GuardarUsuario; Usuario = ''
         GuardarPassword = $c.GuardarPassword; PasswordCifrada = ''
-        Tuneles = [string[]]@($c.Tuneles); SoloTunel = $c.SoloTunel; Reconectar = $c.Reconectar
+        Tuneles = [string[]]@($c.Tuneles); SoloTunel = $c.SoloTunel; Reconectar = $c.Reconectar; ClaveSSH = $c.ClaveSSH
     }
     if ($c.GuardarUsuario) { $o.Usuario = $c.Usuario }
     if ($c.GuardarPassword -and $conPassword) { $o.PasswordCifrada = $c.PasswordCifrada }
@@ -528,7 +543,7 @@ function Editar-Conexion($original) {
     $f = New-Object System.Windows.Forms.Form
     $f.Text = if ($original) { T 'editar_titulo' } else { T 'nueva_titulo' }
     $f.FormBorderStyle = 'FixedDialog'; $f.MaximizeBox = $false; $f.MinimizeBox = $false
-    $f.StartPosition = 'CenterParent'; $f.ClientSize = New-Object System.Drawing.Size(440, 470)
+    $f.StartPosition = 'CenterParent'; $f.ClientSize = New-Object System.Drawing.Size(440, 540)
     $f.Font = New-Object System.Drawing.Font('Segoe UI', 9)
 
     function Etiqueta($texto, $y) {
@@ -554,19 +569,32 @@ function Editar-Conexion($original) {
     if ($c.PasswordCifrada) { $lblPass.Text = T 'pass_guardada' }
     elseif (-not $script:AskPassListo) { $lblPass.Text = T 'pass_no_soportada' $script:VersionSsh }
 
-    Etiqueta (T 'tuneles') 265
+    Etiqueta (T 'clave_ssh') 265; $txtClave = Caja 265 205; $txtClave.Text = $c.ClaveSSH
+    $btnClave = New-Object System.Windows.Forms.Button; $btnClave.Text = T 'examinar'
+    $btnClave.Location = '340,261'; $btnClave.Width = 80; $f.Controls.Add($btnClave)
+    $lblClave = New-Object System.Windows.Forms.Label; $lblClave.Text = T 'clave_ayuda'
+    $lblClave.ForeColor = [System.Drawing.Color]::Gray; $lblClave.Location = '130,287'; $lblClave.Size = '290,30'; $f.Controls.Add($lblClave)
+    $btnClave.Add_Click({
+        $d = New-Object System.Windows.Forms.OpenFileDialog
+        $d.Title = T 'clave_dlg_tit'; $d.Filter = T 'todos_archivos'
+        $dirSsh = Join-Path $env:USERPROFILE '.ssh'
+        if (Test-Path $dirSsh) { $d.InitialDirectory = $dirSsh }
+        if ($d.ShowDialog() -eq 'OK') { $txtClave.Text = $d.FileName }
+    })
+
+    Etiqueta (T 'tuneles') 330
     $txtTuneles = New-Object System.Windows.Forms.TextBox; $txtTuneles.Multiline = $true; $txtTuneles.ScrollBars = 'Vertical'
-    $txtTuneles.Location = '130,262'; $txtTuneles.Size = '290,70'; $txtTuneles.Text = ($c.Tuneles -join "`r`n"); $f.Controls.Add($txtTuneles)
+    $txtTuneles.Location = '130,327'; $txtTuneles.Size = '290,70'; $txtTuneles.Text = ($c.Tuneles -join "`r`n"); $f.Controls.Add($txtTuneles)
     $lblT = New-Object System.Windows.Forms.Label; $lblT.Text = T 'tuneles_ayuda'
-    $lblT.ForeColor = [System.Drawing.Color]::Gray; $lblT.Location = '130,335'; $lblT.Size = '290,30'; $f.Controls.Add($lblT)
+    $lblT.ForeColor = [System.Drawing.Color]::Gray; $lblT.Location = '130,400'; $lblT.Size = '290,30'; $f.Controls.Add($lblT)
 
     $chkSolo = New-Object System.Windows.Forms.CheckBox; $chkSolo.Text = T 'solo_tunel'
-    $chkSolo.Location = '15,370'; $chkSolo.AutoSize = $true; $chkSolo.Checked = $c.SoloTunel; $f.Controls.Add($chkSolo)
+    $chkSolo.Location = '15,435'; $chkSolo.AutoSize = $true; $chkSolo.Checked = $c.SoloTunel; $f.Controls.Add($chkSolo)
     $chkReco = New-Object System.Windows.Forms.CheckBox; $chkReco.Text = T 'reconexion'
-    $chkReco.Location = '15,395'; $chkReco.AutoSize = $true; $chkReco.Checked = $c.Reconectar; $f.Controls.Add($chkReco)
+    $chkReco.Location = '15,460'; $chkReco.AutoSize = $true; $chkReco.Checked = $c.Reconectar; $f.Controls.Add($chkReco)
 
-    $ok = New-Object System.Windows.Forms.Button; $ok.Text = T 'guardar'; $ok.Location = '255,430'; $ok.Width = 80; $ok.DialogResult = 'OK'
-    $ca = New-Object System.Windows.Forms.Button; $ca.Text = T 'cancelar'; $ca.Location = '340,430'; $ca.Width = 80; $ca.DialogResult = 'Cancel'
+    $ok = New-Object System.Windows.Forms.Button; $ok.Text = T 'guardar'; $ok.Location = '255,500'; $ok.Width = 80; $ok.DialogResult = 'OK'
+    $ca = New-Object System.Windows.Forms.Button; $ca.Text = T 'cancelar'; $ca.Location = '340,500'; $ca.Width = 80; $ca.DialogResult = 'Cancel'
     $f.Controls.AddRange(@($ok, $ca)); $f.AcceptButton = $null; $f.CancelButton = $ca
 
     $actualizar = {
@@ -608,6 +636,8 @@ function Editar-Conexion($original) {
         $p = 0
         if (-not [int]::TryParse($txtPuerto.Text, [ref]$p) -or $p -lt 1 -or $p -gt 65535) { $errores += T 'err_puerto' }
         if ($chkUsuario.Checked -and [string]::IsNullOrWhiteSpace($txtUsuario.Text)) { $errores += T 'err_usuario_vacio' }
+        $clave = $txtClave.Text.Trim().Trim('"')
+        if ($clave -and -not (Test-Path -LiteralPath $clave -PathType Leaf)) { $errores += T 'err_clave' $clave }
         foreach ($t in ($txtTuneles.Lines | Where-Object { $_.Trim() })) {
             if ($t.Trim() -notmatch '^\d{1,5}:[^:\s]+:\d{1,5}$') { $errores += T 'err_tunel' $t }
         }
@@ -628,6 +658,7 @@ function Editar-Conexion($original) {
     $c.Tuneles = [string[]]@($txtTuneles.Lines | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
     $c.SoloTunel = $chkSolo.Checked
     $c.Reconectar = $chkReco.Checked
+    $c.ClaveSSH = $txtClave.Text.Trim().Trim('"')
     return $c
 }
 
@@ -641,7 +672,7 @@ function Resolver-Credenciales($c, [bool]$sinDialogo) {
     if (-not $pass -and $ses) { $pass = $ses.Pass }
 
     $faltaU = -not $usuario
-    $faltaP = (-not $pass) -and (-not $ses) -and $script:AskPassListo
+    $faltaP = (-not $pass) -and (-not $ses) -and $script:AskPassListo -and (-not $c.ClaveSSH)
     if (($faltaU -or $faltaP) -and -not $sinDialogo) {
         $r = Pedir-Credenciales $c $faltaU $faltaP
         if ($null -eq $r) { return $null }
@@ -666,6 +697,7 @@ function Lanzar-Ssh($c, $cred, [bool]$conTuneles, [string]$titulo) {
         '-o', "ServerAliveCountMax=$KeepAliveIntentos",
         '-p', [string]$c.Puerto))
     $usarAskPass = $script:AskPassListo -and $cred.Pass
+    if ($c.ClaveSSH) { $a.Add('-i'); $a.Add($c.ClaveSSH) }
     if ($usarAskPass) { $a.AddRange([string[]]@('-o', 'NumberOfPasswordPrompts=1', '-o', 'StrictHostKeyChecking=accept-new')) }
     if ($conTuneles) {
         if ($c.Tuneles.Count) { $a.AddRange([string[]]@('-o', 'ExitOnForwardFailure=yes')) }
@@ -883,6 +915,7 @@ function Texto-Opciones($c) {
     $o = @()
     if ($c.Reconectar)      { $o += T 'op_reconecta' }
     if ($c.GuardarUsuario)  { $o += T 'op_usuario' }
+    if ($c.ClaveSSH)        { $o += T 'op_clave' }
     if ($c.GuardarPassword) { $o += T 'op_contrasena' }
     if ($c.SoloTunel)       { $o += T 'op_solo' }
     if ($o.Count) { return ($o -join ', ') } else { return '—' }

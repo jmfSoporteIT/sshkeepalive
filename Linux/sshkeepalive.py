@@ -16,7 +16,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
-SSH KeepAlive para Linux  v1.3.0  (2026-12-08)
+SSH KeepAlive para Linux  v1.4.0  (2026-12-08)
 Desarrollado por Juan Manuel Filiberto - https://www.jmf.com.ar - 2026-12-08
 GitHub: https://github.com/jmf1203
 Documentación e historial de versiones: SSHKeepAlive-Linux.md
@@ -47,7 +47,7 @@ import time
 import uuid
 import webbrowser
 
-APP_VERSION = "1.3.0"
+APP_VERSION = "1.4.0"
 URL_SITIO = "https://www.jmf.com.ar"
 URL_GITHUB = "https://github.com/jmf1203"
 URL_LICENCIA = "https://www.gnu.org/licenses/gpl-3.0.html"
@@ -164,6 +164,12 @@ TEXTOS = {
         'acerca_sitio': 'Sitio web:',
         'acerca_github': 'GitHub:',
         'cerrar': 'Cerrar',
+        'clave_ssh': 'Clave SSH',
+        'examinar': 'Examinar...',
+        'clave_ayuda': 'Opcional. Archivo de la clave privada (ej. ~/.ssh/id_ed25519). Con clave no se pide contraseña.',
+        'clave_dlg_tit': 'Elegir la clave privada SSH',
+        'err_clave': 'No existe el archivo de clave: {0}',
+        'op_clave': 'Clave',
         'importar_dlg_tit': 'Importar conexiones',
         'importar_tit': 'Importar',
         'listo_pass': 'Listo. ssh {0}: las contraseñas guardadas se usan automáticamente.',
@@ -301,6 +307,12 @@ TEXTOS = {
         'acerca_sitio': 'Website:',
         'acerca_github': 'GitHub:',
         'cerrar': 'Close',
+        'clave_ssh': 'SSH key',
+        'examinar': 'Browse...',
+        'clave_ayuda': 'Optional. Private key file (e.g. ~/.ssh/id_ed25519). With a key, no password is asked.',
+        'clave_dlg_tit': 'Choose the SSH private key',
+        'err_clave': 'Key file not found: {0}',
+        'op_clave': 'Key',
         'importar_dlg_tit': 'Import connections',
         'importar_tit': 'Import',
         'listo_pass': 'Ready. ssh {0}: saved passwords are used automatically.',
@@ -590,7 +602,7 @@ def main_gui():
         return {"Id": str(uuid.uuid4()), "Nombre": "", "Host": "", "Puerto": 22,
                 "Usuario": "", "GuardarUsuario": False,
                 "PasswordCifrada": "", "GuardarPassword": False,
-                "Tuneles": [], "SoloTunel": False, "Reconectar": True}
+                "Tuneles": [], "SoloTunel": False, "Reconectar": True, "ClaveSSH": ""}
 
     def normalizar(c):
         n = nueva_conexion()
@@ -605,6 +617,7 @@ def main_gui():
         n["GuardarUsuario"] = bool(c.get("GuardarUsuario"))
         n["GuardarPassword"] = bool(c.get("GuardarPassword"))
         n["SoloTunel"] = bool(c.get("SoloTunel"))
+        n["ClaveSSH"] = str(c.get("ClaveSSH") or "")
         if c.get("Reconectar") is not None:
             n["Reconectar"] = bool(c.get("Reconectar"))
         if n["GuardarUsuario"]:
@@ -749,6 +762,8 @@ def main_gui():
             o.append(t("op_reconecta"))
         if c["GuardarUsuario"]:
             o.append(t("op_usuario"))
+        if c["ClaveSSH"]:
+            o.append(t("op_clave"))
         if c["GuardarPassword"]:
             o.append(t("op_contrasena"))
         if c["SoloTunel"]:
@@ -921,6 +936,7 @@ def main_gui():
         v_pass = tk.StringVar()
         v_solo = tk.BooleanVar(value=c["SoloTunel"])
         v_reco = tk.BooleanVar(value=c["Reconectar"])
+        v_clave = tk.StringVar(value=c["ClaveSSH"])
 
         def fila_entry(fila, texto, var, ancho=40, **kw):
             ttk.Label(f, text=texto).grid(row=fila, column=0, sticky="w", pady=3)
@@ -942,14 +958,29 @@ def main_gui():
             nota = t("pass_no_disponible")
         ttk.Label(f, text=nota, foreground="gray").grid(row=7, column=1, sticky="w")
 
-        ttk.Label(f, text=t("tuneles")).grid(row=8, column=0, sticky="nw", pady=3)
+        ttk.Label(f, text=t("clave_ssh")).grid(row=8, column=0, sticky="w", pady=3)
+        fila_clave = ttk.Frame(f)
+        fila_clave.grid(row=8, column=1, sticky="w", pady=3)
+        tk.Entry(fila_clave, textvariable=v_clave, width=29).pack(side="left")
+
+        def elegir_clave():
+            dir_ssh = os.path.expanduser("~/.ssh")
+            ruta = filedialog.askopenfilename(parent=d, title=t("clave_dlg_tit"),
+                                              initialdir=dir_ssh if os.path.isdir(dir_ssh) else os.path.expanduser("~"))
+            if ruta:
+                v_clave.set(ruta)
+
+        ttk.Button(fila_clave, text=t("examinar"), command=elegir_clave).pack(side="left", padx=(4, 0))
+        ttk.Label(f, text=t("clave_ayuda"), foreground="gray", wraplength=330).grid(row=9, column=1, sticky="w")
+
+        ttk.Label(f, text=t("tuneles")).grid(row=10, column=0, sticky="nw", pady=3)
         t_tun = tk.Text(f, width=40, height=4)
         t_tun.insert("1.0", "\n".join(c["Tuneles"]))
-        t_tun.grid(row=8, column=1, sticky="w", pady=3)
+        t_tun.grid(row=10, column=1, sticky="w", pady=3)
         ttk.Label(f, text=t("tuneles_ayuda"),
-                  foreground="gray").grid(row=9, column=1, sticky="w")
-        ttk.Checkbutton(f, text=t("solo_tunel"), variable=v_solo).grid(row=10, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        ttk.Checkbutton(f, text=t("reconexion"), variable=v_reco).grid(row=11, column=0, columnspan=2, sticky="w")
+                  foreground="gray").grid(row=11, column=1, sticky="w")
+        ttk.Checkbutton(f, text=t("solo_tunel"), variable=v_solo).grid(row=12, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        ttk.Checkbutton(f, text=t("reconexion"), variable=v_reco).grid(row=13, column=0, columnspan=2, sticky="w")
 
         color_normal = e_host.cget("background")
         color_error = "#ffe4e1"
@@ -1006,6 +1037,9 @@ def main_gui():
             if v_gu.get() and not v_usuario.get().strip():
                 errores.append(t("err_usuario_vacio"))
             tuneles = [x.strip() for x in t_tun.get("1.0", "end").splitlines() if x.strip()]
+            clave = os.path.expanduser(v_clave.get().strip().strip('"'))
+            if clave and not os.path.isfile(clave):
+                errores.append(t("err_clave", clave))
             for tun in tuneles:
                 if not re.match(r"^\d{1,5}:[^:\s]+:\d{1,5}$", tun):
                     errores.append(t("err_tunel", tun))
@@ -1030,11 +1064,12 @@ def main_gui():
             c["Tuneles"] = tuneles
             c["SoloTunel"] = v_solo.get()
             c["Reconectar"] = v_reco.get()
+            c["ClaveSSH"] = clave
             resultado["c"] = c
             d.destroy()
 
         bf = ttk.Frame(f)
-        bf.grid(row=12, column=0, columnspan=2, sticky="e", pady=(12, 0))
+        bf.grid(row=14, column=0, columnspan=2, sticky="e", pady=(12, 0))
         ttk.Button(bf, text=t("guardar"), command=ok).pack(side="left", padx=3)
         ttk.Button(bf, text=t("cancelar"), command=d.destroy).pack(side="left")
         d.bind("<Escape>", lambda _e: d.destroy())
@@ -1047,7 +1082,7 @@ def main_gui():
         usuario = c["Usuario"] or (ses or {}).get("usuario", "")
         pw = c["PasswordCifrada"] or (ses or {}).get("pass", "")
         falta_u = not usuario
-        falta_p = (not pw) and (ses is None) and passwords_ok
+        falta_p = (not pw) and (ses is None) and passwords_ok and not c["ClaveSSH"]
         if (falta_u or falta_p) and not sin_dialogo:
             r = pedir_credenciales(c, falta_u, falta_p)
             if r is None:
@@ -1071,6 +1106,8 @@ def main_gui():
         a = [ssh_exe, "-o", f"ServerAliveInterval={KEEPALIVE_SEGUNDOS}",
              "-o", f"ServerAliveCountMax={KEEPALIVE_INTENTOS}", "-p", str(c["Puerto"])]
         usar_askpass = passwords_ok and bool(cred["pass"])
+        if c["ClaveSSH"]:
+            a += ["-i", c["ClaveSSH"]]
         if usar_askpass:
             a += ["-o", "NumberOfPasswordPrompts=1", "-o", "StrictHostKeyChecking=accept-new"]
         if con_tuneles:

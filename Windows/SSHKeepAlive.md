@@ -1,6 +1,6 @@
 # SSH KeepAlive
 
-**Versión actual:** 1.5.0 (2026-12-08)
+**Versión actual:** 1.6.0 (2026-12-08)
 
 Desarrollado por **Juan Manuel Filiberto** · [www.jmf.com.ar](https://www.jmf.com.ar) · 2026-12-08 · GitHub: [jmf1203](https://github.com/jmf1203)
 
@@ -99,6 +99,7 @@ La barra inferior muestra los avisos (conectando, **conectada**, conexiones caí
 | Puerto | 22 por defecto, de 1 a 65535 |
 | Guardar usuario / Usuario | Si no se guarda, se pide al conectar y se recuerda sólo mientras la app está abierta |
 | Guardar contraseña / Contraseña | Se guarda cifrada. Al editar, dejar vacío conserva la guardada |
+| Clave SSH | Opcional. Archivo de la clave privada; se pasa a `ssh` con `-i`. Con clave no se pide contraseña |
 | Túneles | Uno por línea, formato `puertoLocal:host:puertoRemoto`, ej. `8181:127.0.0.1:81` |
 | Sólo túnel | Abre la conexión sin terminal (`ssh -N`) |
 | Reconexión automática | Reabre la conexión si se cae |
@@ -112,7 +113,7 @@ La barra inferior muestra los avisos (conectando, **conectada**, conexiones caí
 
 ## Conectar, desconectar y terminal
 
-- **Conectar:** si falta el usuario o la contraseña, los pide en un cuadro. La contraseña puede dejarse vacía: entonces la pide `ssh` en su ventana, o se usa la clave SSH (Pageant o el agente de Windows). Abre una ventana titulada `SSH - <nombre>`.
+- **Conectar:** si falta el usuario o la contraseña, los pide en un cuadro. La contraseña puede dejarse vacía: entonces la pide `ssh` en su ventana, o se usa la clave SSH (ver **Clave SSH**, abajo). Abre una ventana titulada `SSH - <nombre>`.
 - **Desconectar:** cierra esa ventana y sus procesos.
 - **Terminal:** abre otra ventana `Terminal - <nombre>`, sin túneles e independiente de la conexión mantenida.
 
@@ -121,9 +122,28 @@ Opciones que el programa agrega a `ssh`:
 | Opción | Cuándo | Para qué |
 |---|---|---|
 | `ServerAliveInterval=30`, `ServerAliveCountMax=3` | Siempre | Mantiene viva la conexión y detecta cortes en unos 90 s |
+| `-i <clave>` | Si la conexión tiene clave SSH | Usa ese archivo de clave privada |
 | `ExitOnForwardFailure=yes` | Con túneles | Si un puerto local está ocupado, la conexión falla en lugar de quedar a medias |
 | `NumberOfPasswordPrompts=1` | Con contraseña guardada | Evita reintentar 3 veces una contraseña incorrecta |
 | `StrictHostKeyChecking=accept-new` | Con contraseña guardada | Acepta la huella de un servidor nuevo; bloquea si cambió la de uno conocido |
+
+### Clave SSH (recomendado)
+
+Con una **clave SSH** no hace falta contraseña: el servidor verifica una clave privada que queda sólo en tu PC.
+
+- **Cargarla en el programa:** en el campo **Clave SSH** de la conexión, elegí el archivo de la clave privada con **Examinar…** (por ejemplo `C:\Users\vos\.ssh\id_ed25519`). Se guarda sólo la **ruta**, nunca la clave. Con clave, al conectar no se pide contraseña.
+- **Sin cargarla:** `ssh` también usa solo las claves de `C:\Users\vos\.ssh\` con nombre estándar (`id_ed25519`, `id_rsa`) y las del **agente de Windows** (servicio `ssh-agent`).
+- **Frase de paso:** si la clave tiene, `ssh` la pide en su ventana. Para no escribirla cada vez, cargala una vez en el agente de Windows:
+
+  ```powershell
+  # Una sola vez, en PowerShell como administrador
+  Set-Service ssh-agent -StartupType Automatic
+  Start-Service ssh-agent
+  # En PowerShell normal
+  ssh-add $env:USERPROFILE\.ssh\id_ed25519
+  ```
+
+- **Pageant** (de PuTTY) no lo usa el `ssh` de Windows; sirve para WinSCP y FileZilla.
 
 ## Reconexión automática
 
@@ -191,7 +211,7 @@ Este programa es software libre: podés redistribuirlo y/o modificarlo bajo los 
 - La contraseña viaja a `ssh` cifrada en una variable de entorno que existe sólo para ese proceso; `askpass.exe` la descifra y se la entrega a `ssh`.
 - `askpass.exe` sólo responde a pedidos de **contraseña**. Ante cualquier otra pregunta (huella del servidor, código de 2 pasos) no responde y la conexión se cancela.
 - Un archivo exportado **con** contraseñas permite conectarse desde tu sesión de Windows: tratalo como sensible.
-- La opción más segura sigue siendo usar **clave SSH** con Pageant o el agente de Windows, sin guardar contraseña.
+- La opción más segura sigue siendo usar **clave SSH**, sin guardar contraseña: cargala en el campo **Clave SSH** o en el agente de Windows (ver **Clave SSH**).
 
 ## Formato de `conexiones.json`
 
@@ -208,7 +228,8 @@ Este programa es software libre: podés redistribuirlo y/o modificarlo bajo los 
     "PasswordCifrada": "",
     "Tuneles": ["8181:127.0.0.1:81", "8025:127.0.0.1:8025", "8080:127.0.0.1:8080"],
     "SoloTunel": true,
-    "Reconectar": true
+    "Reconectar": true,
+    "ClaveSSH": ""
   }
 ]
 ```
@@ -229,6 +250,11 @@ El mismo formato se usa para exportar e importar.
 ---
 
 ## Historial de versiones
+
+### 1.6.0 — 2026-12-08
+- Campo **Clave SSH** por conexión, con botón **Examinar…**: se pasa a `ssh` con `-i` y, con clave, no se pide contraseña. Se guarda sólo la ruta.
+- La columna Opciones muestra **Clave** cuando la conexión la usa.
+- Documentación: sección **Clave SSH**; se aclara que Pageant no aplica a esta app (sí a WinSCP/FileZilla).
 
 ### 1.5.0 — 2026-12-08
 - Menú **Ayuda → Acerca de** con versión, autor, enlaces y aviso de licencia.

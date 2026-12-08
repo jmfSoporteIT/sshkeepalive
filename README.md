@@ -19,6 +19,7 @@ SSH KeepAlive es una aplicación con ventana para abrir y **mantener vivas** var
 - **Reconexión automática** por conexión, que se detiene sola si falla varias veces seguidas.
 - Botón **Terminal** para abrir una consola a cada servidor.
 - **Varias a la vez:** tildá conexiones y conectalas o desconectalas juntas.
+- **Clave SSH** por conexión (`-i`), sin contraseña.
 - Usuario y contraseña **opcionales**. La contraseña se guarda **cifrada**: con DPAPI en Windows y con el llavero del sistema en Linux.
 - Detecta `usuario@host` escrito en el campo Host.
 - **Exportar e importar** las conexiones en JSON; el mismo formato sirve en los dos sistemas.
@@ -46,7 +47,7 @@ chmod +x sshkeepalive.py
 
 - Las contraseñas nunca se guardan en texto plano, y guardarlas es opcional.
 - Se pueden descifrar sólo con tu usuario, en tu PC.
-- La opción más segura sigue siendo usar **clave SSH** con Pageant, `ssh-agent` o el agente de Windows, sin guardar contraseña.
+- La opción más segura sigue siendo usar **clave SSH**, sin guardar contraseña: se elige en el campo **Clave SSH** de cada conexión, o se carga en el agente (`ssh-agent` en Linux, el agente de Windows en Windows).
 
 ---
 
@@ -62,6 +63,7 @@ SSH KeepAlive is a GUI application to open and **keep alive** several SSH connec
 - Per-connection **auto-reconnect**, which stops by itself after several failures in a row.
 - **Terminal** button to open a console to each server.
 - **Several at once:** check connections and connect or disconnect them together.
+- Per-connection **SSH key** (`-i`), no password needed.
 - **Optional** username and password. The password is stored **encrypted**: DPAPI on Windows, the system keyring on Linux.
 - Detects `user@host` typed in the Host field.
 - **Export and import** connections as JSON; the same format works on both systems.
@@ -89,7 +91,7 @@ chmod +x sshkeepalive.py
 
 - Passwords are never stored in plain text, and saving them is optional.
 - Only your user, on your PC, can decrypt them.
-- The safest option is still an **SSH key** with Pageant, `ssh-agent` or the Windows agent, without saving a password.
+- The safest option is still an **SSH key**, without saving a password: choose it in each connection's **SSH key** field, or load it into the agent (`ssh-agent` on Linux, the Windows agent on Windows).
 
 ---
 
